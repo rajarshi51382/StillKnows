@@ -88,6 +88,8 @@ function ageGate(message) {
 }
 
 async function route() {
+  // The hosted copy has no practice page, so Back or a return visit gets the landing page.
+  if (hosted && (!location.hash || location.hash === "#practice")) { ageGate(); return; }
   if (location.hash === "#how" || location.hash === "#whatif") {
     const view = newView();
     chrome(Boolean(getToken()));
