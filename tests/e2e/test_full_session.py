@@ -201,3 +201,40 @@ def test_answers_and_server_files_are_not_public(demo_server):
     for path in ("/content/questions.json", "/questions.json", "/../content/questions.json",
                  "/%2e%2e/content/questions.json", "/stillknows.db", "/brain/%2e%2e/%2e%2e/README.md"):
         assert demo_server.get(path).status_code == 404, path
+
+
+# The teacher view reads the student's own forecast.
+
+def test_teacher_page_files_are_served(demo_server):
+    for name, kind in (("teacher.js", "javascript"), ("teacher.css", "css")):
+        r = demo_server.get(f"/{name}")
+        assert r.status_code == 200 and kind in r.headers["content-type"]
+
+
+def test_a_confident_wrong_answer_gives_the_teacher_something_to_do(demo_server):
+    client, auth = demo_server, sign_up(demo_server)
+    empty = get(client, "/api/dashboard", auth)
+    assert empty["skills"] == [] and empty["misconceptions"] == []
+
+    question = get(client, "/api/next", auth)["question"]
+    assert question["id"] == "inertia_1"
+    answer(client, auth, "inertia_1", given="a", confidence=1)
+
+    data = get(client, "/api/dashboard", auth)
+    [idea] = data["misconceptions"]
+    assert idea["count"] == 1 and idea["name"] and idea["confrontation"]
+    [skill] = data["skills"]
+    assert idea["skill_name"] == skill["name"]  # the table joins on it
+    assert {"next_review_days", "recall_now", "recall_7"} <= skill.keys()
+    assert skill["action"]["kind"] == "fix" and data["next_steps"][0]["skill_id"] == skill["id"]
+    assert data["confidence"]["kind"] == "too_few"  # one answer says nothing about sureness
+
+    # Once time passes the review falls due, which is what puts it first in the list.
+    assert client.post("/api/demo/advance", json={"days": 7}).status_code == 200
+    [skill] = get(client, "/api/dashboard", auth)["skills"]
+    assert skill["next_review_days"] == 0
+
+
+def test_the_teacher_view_shows_only_this_browsers_student(demo_server):
+    assert demo_server.get("/api/dashboard").status_code == 401
+    assert get(demo_server, "/api/dashboard", sign_up(demo_server))["skills"] == []

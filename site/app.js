@@ -7,6 +7,7 @@ import { h, announce } from "./dom.js";
 import { stage } from "./cinema.js";
 import { renderPractice } from "./practice.js";
 import { renderDashboard } from "./dashboard.js";
+import { renderTeacher } from "./teacher.js";
 
 const main = document.getElementById("main");
 const nav = document.getElementById("nav");
@@ -98,7 +99,8 @@ async function route() {
     return;
   }
   if (!getToken()) { ageGate(); return; }
-  const page = location.hash === "#forecast" ? "#forecast" : "#practice";
+  const pages = { "#practice": renderPractice, "#forecast": renderDashboard, "#teacher": renderTeacher };
+  const page = Object.hasOwn(pages, location.hash) ? location.hash : "#practice";
   for (const link of nav.querySelectorAll("a")) {
     link.toggleAttribute("aria-current", false);
     if (link.getAttribute("href") === page) link.setAttribute("aria-current", "page");
@@ -107,7 +109,7 @@ async function route() {
   chrome(true);
   main.setAttribute("aria-busy", "true");
   try {
-    await (page === "#forecast" ? renderDashboard(view) : renderPractice(view));
+    await pages[page](view);
   } catch (err) {
     if (view.current()) {
       view.show(h("section", { class: "card" },

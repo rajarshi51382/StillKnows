@@ -1,0 +1,15 @@
+/* Teacher view. Colours come from styles.css. */
+.teacher section { margin-top: 2.5rem; }
+.teacher-steps { margin: 0; padding: 0 0 0 1.75rem; }
+.teacher-steps li { padding: 0 0 1.5rem .5rem; }
+.teacher-steps li::marker { font-weight: 700; }
+.teacher-steps h3 { margin: 0 0 .25rem; font-size: 1.125rem; line-height: 1.35; }
+.teacher-steps p { margin: 0 0 .25rem; max-width: 40rem; }
+.teacher-table th, .teacher-table td { padding-left: 0; padding-right: 1rem; }
+@media (max-width: 44rem) {
+  .teacher-table thead { position: absolute; clip-path: inset(50%); }
+  .teacher-table tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem .75rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .teacher-table th, .teacher-table td { display: block; border: 0; padding: 0; }
+  .teacher-table th, .teacher-table td:last-child { grid-column: 1 / -1; }
+  .teacher-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .8125rem; line-height: 1.3; }
+}
