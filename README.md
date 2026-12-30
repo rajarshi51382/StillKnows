@@ -1,6 +1,6 @@
 # StillKnows
 
-**Same score today. Different memory next week.** A prototype tutor for force and motion that forecasts what you will still know, schedules practice from that forecast, and checks you later with all help off. Built for ConstructEd 2026.
+**Same score today. Different memory next week.** A prototype tutor for force and motion that forecasts what you will still know, schedules practice from that forecast, and checks you later with all help off.
 
 **Status, plainly:** a working prototype that runs locally. No student has used it in a study. There is no evidence yet that it improves learning. In our own [simulation](docs/EVALUATION.md), the current scheduler usually does **not** beat cramming or fixed spacing when everyone is tested after a shared quiz date.
 
